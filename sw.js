@@ -9,7 +9,7 @@
 // 3. Apps ouvertes en ligne : gardées jusqu'à la prochaine mise à jour.
 // Hors ligne, une app non gardée affiche une page d'explication au lieu d'une page blanche.
 
-const CACHE_NAME = 'hub-inspection-v0.5.1.0-6eb87899b5';          // coquille (change dès qu'un fichier du Hub change)
+const CACHE_NAME = 'hub-inspection-v0.5.1.1-9f3910f7a6';          // coquille (change dès qu'un fichier du Hub change)
 const PIN_CACHE = 'hub-apps-hors-ligne';      // apps gardées sur l'appareil (conservé entre les versions)
 const RECENT_CACHE = 'hub-apps-recentes';     // apps ouvertes depuis la dernière mise à jour
 const STATE_URL = 'hors_ligne_etat.json';     // liste des apps gardées + empreintes (entrée de PIN_CACHE)
@@ -49,9 +49,9 @@ const CORE_ASSETS = [
     "./hors_ligne.json"
 ];
 const CORE_HASHES = {
-    "./index.html": "596dcee86f84",
+    "./index.html": "97fc577cf017",
     "./manifest.json": "7e9f1eb7484d",
-    "./changelog.html": "890737915c02",
+    "./changelog.html": "db3bdc87e507",
     "./logo.png": "012c2ea843e0",
     "./shared/css/styles.css": "8c326c293267",
     "./shared/fonts/tahoma.js": "584bf77c1f40",
