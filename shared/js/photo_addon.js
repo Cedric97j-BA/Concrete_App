@@ -179,8 +179,9 @@
         renderList();
     }
 
-    function removePhoto(index) {
-        if (!confirm(`Retirer la photo ${index + 1} de l'annexe ?`)) return;
+    async function removePhoto(index) {
+        // Fenêtre intégrée (formulaires_ui.js) ; sans elle, la photo reste
+        if (!(window.FormUI && await FormUI.confirm(`Retirer la photo ${index + 1} de l'annexe ?`, { danger: true, okLabel: 'Retirer' }))) return;
         state.photos.splice(index, 1);
         renderList();
     }

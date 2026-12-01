@@ -363,9 +363,10 @@
         this.changed();
     };
 
-    Pad.prototype.clear = function (ask) {
+    Pad.prototype.clear = async function (ask) {
         if (!this.items.length) return;
-        if (ask && !confirm('Effacer tout le croquis ?')) return;
+        // Fenêtre intégrée (formulaires_ui.js) ; sans elle, rien n'est effacé
+        if (ask && !(window.FormUI && await FormUI.confirm('Effacer tout le croquis ?', { danger: true, okLabel: 'Effacer' }))) return;
         this.pushUndo();
         this.items = [];
         this.redraw();

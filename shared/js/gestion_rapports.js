@@ -15,6 +15,8 @@
 //                               restent grisés (« Fonctionnalité non disponible pour ce formulaire »), comme LIMS.
 //   };
 // L'app doit fournir : currentActiveReportKey, saveReport, loadReport, clearForm, updateDropdown, showToast.
+// Jamais de fenêtre native du navigateur : messages = showToast, questions = FormUI.confirm (shared/js/formulaires_ui.js,
+// chargé juste après ce fichier).
 // Elle appelle generateReportId(), storeReport() et readStoredReport() au lieu de localStorage.
 (function () {
     'use strict';
@@ -428,7 +430,7 @@
         };
         reader.onerror = () => {
             input.value = '';
-            alert("Erreur : Impossible de lire ce fichier.");
+            showToast("Erreur : Impossible de lire ce fichier.", "error");
         };
         reader.readAsText(file);
     }
@@ -439,18 +441,20 @@
             json = JSON.parse(text);
         } catch (e) {}
         if (!json || typeof json.data !== 'object' || json.data === null || !json.app_slug) {
-            return alert("Erreur : Ce fichier n'est pas un rapport valide.");
+            return showToast("Erreur : Ce fichier n'est pas un rapport valide.", "error");
         }
         if (json.app_slug !== APP_SLUG) {
-            return alert("Erreur : Ce fichier appartient au formulaire « " + json.app_slug + " » et ne peut pas être ouvert ici.");
+            return showToast("Erreur : Ce fichier appartient au formulaire « " + json.app_slug + " » et ne peut pas être ouvert ici.", "error");
         }
 
         // Identifiant du fichier repris seulement s'il suit la convention de l'app (jamais une clé quelconque de localStorage)
         const hasValidId = typeof json.report_id === 'string' && json.report_id.startsWith(KEY_PREFIX);
         let reportId = hasValidId ? json.report_id : KEY_PREFIX + generateReportId();
         let reportName = String(json.report_name || json.data.displayName || reportId);
+        // Rapport déjà sur l'appareil : Écraser la version locale, ou Garder une copie (sans formulaires_ui.js : copie)
         if (localStorage.getItem(reportId) !== null
-            && !confirm("Ce rapport existe déjà sur cet appareil. Voulez-vous écraser la version locale avec ce fichier reçu ? (Cliquez sur Annuler pour l'importer comme une copie séparée)")) {
+            && !(window.FormUI && await FormUI.confirm("Ce rapport existe déjà sur cet appareil.\n\nÉcraser : remplacer la version locale par ce fichier reçu.\nGarder une copie : l'importer comme une copie séparée.",
+                                                       { okLabel: 'Écraser', cancelLabel: 'Garder une copie', danger: true }))) {
             reportId = KEY_PREFIX + generateReportId();
             reportName += ' (Copie)';
         }
@@ -488,7 +492,7 @@
         document.getElementById('saved-reports-dropdown').value = reportId;
         window.loadReport();
         if (storageFull) {
-            alert("Stockage de l'appareil plein : ce rapport est ouvert, mais il n'est pas sauvegardé sur cet appareil. Exportez le PDF avant de fermer la page, ou libérez de l'espace en supprimant d'anciens rapports.");
+            showToast("Stockage de l'appareil plein : ce rapport est ouvert, mais il n'est pas sauvegardé sur cet appareil. Exportez le PDF avant de fermer la page, ou libérez de l'espace en supprimant d'anciens rapports.", "error");
         }
     }
 

@@ -270,7 +270,8 @@
         return typeof el._fuiCompose === 'function' ? String(el._fuiCompose(own) || '') : own;
     }
 
-    // Met à jour le compteur sous le champ : lignes utilisées et caractères restants (rouge si trop long).
+    // Met à jour le compteur sous le champ : caractères restants seulement (v0.5.1.2, demande du propriétaire :
+    // plus de « ligne 1/2 du PDF »), en rouge si le texte ne rentre plus dans les lignes du PDF.
     function paintCounter(el) {
         const limits = limitsOf(el);
         if (!limits.length) return;
@@ -283,14 +284,12 @@
             el._fuiCounter = counter;
         }
         const text = fullText(el);
-        const lines = text ? wrapLines(text, limits) : [''];
         const ok = textFits(text, limits);
-        const used = text ? Math.min(lines.length, limits.length) : 0;
         counter.classList.toggle('fui-counter-over', !ok);
-        const sizes = limits.every(n => n === limits[0]) ? `${limits[0]} car. par ligne` : `${limits.join(' / ')} car.`;
+        const left = remainingChars(text, limits);
         counter.textContent = ok
-            ? `${remainingChars(text, limits)} caractères restants · ligne ${Math.max(used, 1)}/${limits.length} du PDF (${sizes})`
-            : `Trop long : le texte dépasse les ${limits.length} lignes du PDF. Raccourcissez-le.`;
+            ? `${left} caractère${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''}`
+            : 'Trop long : raccourcissez le texte pour qu’il entre dans le PDF.';
     }
 
     // Empêche de dépasser la dernière ligne : une frappe de trop est annulée, un collage est raccourci.
@@ -373,18 +372,81 @@
     }
 
     // ---------------------------------------------------------------------- //
+    // 4. Fichiers PDF chargés à la demande (v0.5.1.2, ouverture rapide)       //
+    // ---------------------------------------------------------------------- //
+    // fontkit, la police Tahoma et les modèles tpl_*.js (jusqu'à 2 Mo) ne bloquent plus l'ouverture du formulaire :
+    // leurs balises sont <script type="text/plain" data-pdf-lazy src="…"> (ni téléchargées ni lancées). pdf-lib reste
+    // chargé au départ : les modules croquis / photos y accrochent leurs pages à l'ouverture de la page.
+    // Le premier appui sur PDF les charge dans l'ordre de la page (bouton « ⏳ Préparation du PDF… »), puis l'export
+    // se fait comme avant. Ils restent dans sw.js / hors_ligne.json et la copie de l'app : le PDF marche hors ligne.
+    const LAZY_PDF = 'script[type="text/plain"][data-pdf-lazy]';
+    let pdfAssets = null;
+
+    // Charge (une seule fois) les scripts PDF de la page, dans leur ordre.
+    function loadPdfAssets() {
+        if (!pdfAssets) {
+            pdfAssets = (async () => {
+                for (const tag of Array.from(document.querySelectorAll(LAZY_PDF))) {
+                    if (tag.dataset.loaded) continue;
+                    await new Promise((resolve, reject) => {
+                        const s = document.createElement('script');
+                        s.src = tag.getAttribute('src');
+                        s.onload = resolve;
+                        s.onerror = () => reject(new Error(`Fichier PDF introuvable : ${tag.getAttribute('src')}`));
+                        document.head.appendChild(s);
+                    });
+                    tag.dataset.loaded = '1';
+                }
+            })();
+            pdfAssets.catch(() => { pdfAssets = null; }); // une erreur (ex. hors ligne sans copie) : on réessaiera
+        }
+        return pdfAssets;
+    }
+
+    // Boutons PDF de la page (pour l'état « Préparation du PDF… »).
+    const pdfButtons = () => Array.from(document.querySelectorAll('button[onclick*="exportToPDF"], #btn-export-pdf'));
+
+    // Branche exportToPDF (et exportMTQ) APRÈS tous les scripts de la page : ce garde-fou passe en premier, charge les
+    // fichiers PDF au besoin, puis appelle l'export de l'app (et ceux que les modules croquis / photos ont ajoutés).
+    function wrapPdfExports() {
+        for (const name of ['exportToPDF', 'exportMTQ']) {
+            const original = window[name];
+            if (typeof original !== 'function' || original._fuiLazy) continue;
+            const wrapped = async function (...args) {
+                if (document.querySelector(LAZY_PDF + ':not([data-loaded])')) {
+                    const buttons = pdfButtons();
+                    const before = buttons.map(b => [b, b.textContent, b.disabled]);
+                    buttons.forEach(b => { b.textContent = '⏳ Préparation du PDF…'; b.disabled = true; });
+                    try {
+                        await loadPdfAssets();
+                    } catch (e) {
+                        toast(e.message, 'error');
+                        return undefined;
+                    } finally {
+                        before.forEach(([b, text, disabled]) => { b.textContent = text; b.disabled = disabled; });
+                    }
+                }
+                return original.apply(this, args);
+            };
+            wrapped._fuiLazy = true;
+            window[name] = wrapped;
+        }
+    }
+
+    // ---------------------------------------------------------------------- //
     // Démarrage                                                              //
     // ---------------------------------------------------------------------- //
     function init() {
         addStatusToggle();
         refreshCounters();
+        wrapPdfExports();
     }
 
     window.FormUI = {
         prompt: promptDialog, confirm: confirmDialog, toast,
         STATUS_DRAFT, STATUS_DONE, getStatus: () => reportStatus, setStatus, isReadOnly,
         wrapLines, textFits, remainingChars, fillPdfLines, fillPdfFromField, setPrefix, setCompose, fullText,
-        refreshCounters, paintCounter
+        refreshCounters, paintCounter, loadPdfAssets
     };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

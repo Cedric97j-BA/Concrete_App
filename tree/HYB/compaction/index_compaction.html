@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-title" content="Compactage">
 
     <script src="../../../shared/libs/pdf-lib.min.js"></script>
-    <script src="../../../shared/libs/fontkit.umd.min.js"></script>
+    <script type="text/plain" data-pdf-lazy src="../../../shared/libs/fontkit.umd.min.js"></script>
 </head>
 <body data-org="eng mtq" data-secteur="ici" data-service="mat" data-brand-name="Englobe">
 
@@ -584,8 +584,8 @@
 
 <button type="button" onclick="saveReport()" style="position: fixed; bottom: 15px; right: 15px; z-index: 9999; background: #10b981; color: white; border: none; width: 60px; height: 60px; border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.3); font-size: 1.5rem; cursor: pointer; display: flex; justify-content: center; align-items: center;">💾</button>
 
-<script src="../../../shared/fonts/tahoma.js"></script>
-<script src="tpl_compaction.js"></script>
+<script type="text/plain" data-pdf-lazy src="../../../shared/fonts/tahoma.js"></script>
+<script type="text/plain" data-pdf-lazy src="tpl_compaction.js"></script>
 <script src="app_compaction.js"></script>
 <script>window.REPORT_CONFIG = { slug: 'compaction', keyPrefix: 'ID_', namePrefix: 'compactage_', orgs: ['eng', 'mtq'], pdfReady: ['eng'], croquis: true, photos: true };</script>
 <script src="../../../shared/js/gestion_rapports.js"></script>

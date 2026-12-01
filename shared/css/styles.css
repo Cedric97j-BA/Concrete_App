@@ -1151,6 +1151,35 @@ hr.sfgen-sub-sep { height: 0; padding-top: 0; border: none; border-top: 1px soli
 /* Cases « Sous-élément » qui se suivent : côte à côte, comme les cases standard */
 .subitem-checks .subitem-check-row { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .subitem-checks .subitem-check-row .checkbox-label { margin: 0; }
+/* Mise en page sans débordement horizontal (téléphone 360 / 390 px, tablette 768 px, ordinateur) : rangées qui passent
+   à la ligne, champs qui rétrécissent, aucune largeur fixe en px dans les styles en ligne des apps générées */
+*, *::before, *::after { box-sizing: border-box; }
+input, select, textarea, button { max-width: 100%; }
+input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea { min-width: 0; }
+#app-container, section, .form-section, .tab-section, .input-group, .checkbox-group { min-width: 0; max-width: 100%; }
+label { overflow-wrap: anywhere; }
+img, canvas, svg { max-width: 100%; }
+.sfgen-app-header { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; }
+.sfgen-app-title { display: flex; flex-direction: column; gap: 5px; flex: 1 1 160px; min-width: 0; }
+.sfgen-app-header .home-button { flex: 0 0 auto; }
+.sfgen-report-pick { flex: 1 1 250px; min-width: 0; max-width: 500px; }
+.sfgen-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: stretch; min-width: 0; }
+.sfgen-row > input, .sfgen-row > textarea, .sfgen-row > select:not(.sfgen-list-pick) { flex: 1 1 120px; min-width: 0; }
+.sfgen-list-pick { flex: 0 0 45px; width: 45px; background: #e2e8f0; border: 1px solid var(--border, #cbd5e1); border-radius: 4px; cursor: pointer; text-align: center; font-weight: bold; padding: 0; }
+.sfgen-col { flex: 1 1 85px; min-width: 0; }
+.sfgen-col-wide { flex: 1 1 100px; min-width: 0; }
+.sfgen-col-narrow { flex: 0 1 80px; min-width: 0; }
+.sfgen-indent-1, .sfgen-indent-2, .sfgen-indent-3 { border-left: 3px solid #94a3b8; padding-left: 12px; }
+.sfgen-indent-1 { margin-left: 24px; }
+.sfgen-indent-2 { margin-left: 48px; }
+.sfgen-indent-3 { margin-left: 72px; }
+@media (max-width: 600px) {
+    .sfgen-indent-1 { margin-left: 12px; }
+    .sfgen-indent-2 { margin-left: 20px; }
+    .sfgen-indent-3 { margin-left: 28px; }
+}
+.truck-card input, .truck-card select, .essai-card input, .essai-card select { min-width: 0; }
+.sfgen-fab { position: fixed; bottom: 15px; right: 15px; z-index: 9999; background: #10b981; color: white; border: none; width: 60px; height: 60px; border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.3); font-size: 1.5rem; cursor: pointer; display: flex; justify-content: center; align-items: center; }
 /* FIN DU BLOC SFGEN : APPLICATIONS GÉNÉRÉES PAR SFGEN */
 
 /* ===================================================================== */

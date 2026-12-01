@@ -9,7 +9,7 @@
 // 3. Apps ouvertes en ligne : gardées jusqu'à la prochaine mise à jour.
 // Hors ligne, une app non gardée affiche une page d'explication au lieu d'une page blanche.
 
-const CACHE_NAME = 'hub-inspection-v0.5.1.1-9f3910f7a6';          // coquille (change dès qu'un fichier du Hub change)
+const CACHE_NAME = 'hub-inspection-v0.5.1.2-0935d999f3';          // coquille (change dès qu'un fichier du Hub change)
 const PIN_CACHE = 'hub-apps-hors-ligne';      // apps gardées sur l'appareil (conservé entre les versions)
 const RECENT_CACHE = 'hub-apps-recentes';     // apps ouvertes depuis la dernière mise à jour
 const STATE_URL = 'hors_ligne_etat.json';     // liste des apps gardées + empreintes (entrée de PIN_CACHE)
@@ -49,19 +49,19 @@ const CORE_ASSETS = [
     "./hors_ligne.json"
 ];
 const CORE_HASHES = {
-    "./index.html": "97fc577cf017",
+    "./index.html": "28a1488df348",
     "./manifest.json": "7e9f1eb7484d",
-    "./changelog.html": "db3bdc87e507",
+    "./changelog.html": "80974c74ca8e",
     "./logo.png": "012c2ea843e0",
-    "./shared/css/styles.css": "8c326c293267",
+    "./shared/css/styles.css": "44d25fb7ec15",
     "./shared/fonts/tahoma.js": "584bf77c1f40",
     "./shared/fonts/tahoma.ttf": "ae34f679d7f3",
     "./shared/img/logo_entete.png": "ea1b3ab943f5",
-    "./shared/js/croquis_addon.js": "55854df226f0",
-    "./shared/js/formulaires_ui.js": "c19f4d689d07",
-    "./shared/js/gestion_rapports.js": "3f895fe41708",
+    "./shared/js/croquis_addon.js": "a649518196d4",
+    "./shared/js/formulaires_ui.js": "2435a9b2985e",
+    "./shared/js/gestion_rapports.js": "412746ae3185",
     "./shared/js/hub_hors_ligne.js": "518fb65e9abf",
-    "./shared/js/photo_addon.js": "d419ca97b860",
+    "./shared/js/photo_addon.js": "5a0ef976a2a6",
     "./shared/js/tpl_croquis.js": "7259e398ee75",
     "./shared/js/tpl_photo.js": "73f6cfbfb8e1",
     "./shared/libs/chart.umd.min.js": "0797aad65dda",

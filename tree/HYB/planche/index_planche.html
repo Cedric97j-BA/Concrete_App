@@ -18,7 +18,7 @@
     <script src="../../../shared/libs/chart.umd.min.js"></script>
     <!-- PDF-Lib et Fontkit pour l'export PDF Englobe -->
     <script src="../../../shared/libs/pdf-lib.min.js"></script>
-    <script src="../../../shared/libs/fontkit.umd.min.js"></script>
+    <script type="text/plain" data-pdf-lazy src="../../../shared/libs/fontkit.umd.min.js"></script>
 </head>
 <body data-org="eng mtq" data-secteur="ici" data-service="mat" data-brand-name="Englobe">
 
@@ -427,8 +427,8 @@
 <!-- ========================================== -->
 <!-- LE CERVEAU (JAVASCRIPT)                    -->
 <!-- ========================================== -->
-<script src="../../../shared/fonts/tahoma.js"></script>
-<script src="tpl_planche.js"></script>
+<script type="text/plain" data-pdf-lazy src="../../../shared/fonts/tahoma.js"></script>
+<script type="text/plain" data-pdf-lazy src="tpl_planche.js"></script>
 <script src="app_planche.js"></script>
 <script>window.REPORT_CONFIG = { slug: 'planche', keyPrefix: 'ID_', namePrefix: 'planche_', orgs: ['eng', 'mtq'], pdfReady: ['eng'], croquis: true, photos: true };</script>
 <script src="../../../shared/js/gestion_rapports.js"></script>
