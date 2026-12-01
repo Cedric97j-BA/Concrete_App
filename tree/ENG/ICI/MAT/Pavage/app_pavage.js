@@ -331,7 +331,7 @@ function loadReport() {
     }
 }
 
-function saveReport(isDuplicate = false) {
+async function saveReport(isDuplicate = false) {
     let saveKey = currentActiveReportKey;
 
     const noProjet = document.getElementById('global-no-projet').value.trim() || 'SANS-NUMERO';
@@ -343,7 +343,7 @@ function saveReport(isDuplicate = false) {
 
     if (!saveKey || isDuplicate) {
         if (isDuplicate) baseName += "_copie";
-        let userPromptName = prompt(isDuplicate ? "Nom pour la COPIE :" : "Nom de sauvegarde du rapport :", baseName);
+        let userPromptName = await FormUI.prompt(isDuplicate ? "Nom pour la COPIE :" : "Nom de sauvegarde du rapport :", baseName, 'Enregistrer');
         if (userPromptName === null) return; 
         
         baseName = userPromptName.trim() || baseName;
@@ -556,7 +556,7 @@ async function exportToPDF() {
             } catch (err) {
                 console.error("DEBUG NATIVE:", err);
                 // DEBUG : Affiche l'erreur technique réelle à l'écran
-                alert("ERREUR TECHNIQUE : " + (err.message || JSON.stringify(err)));
+                showToast("ERREUR TECHNIQUE : " + (err.message || JSON.stringify(err)), "error");
             }
         } else {
             // COMPORTEMENT WEB ORIGINAL

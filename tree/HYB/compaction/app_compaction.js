@@ -108,8 +108,8 @@ function duplicateEssai(btn) {
     calculateCompacite(); // Recalculer au cas où
 }
 
-function deleteEssai(btn) {
-    if (confirm("Supprimer cette ligne d'essai ?")) {
+async function deleteEssai(btn) {
+    if (await FormUI.confirm("Supprimer cette ligne d'essai ?", { danger: true, okLabel: 'Supprimer' })) {
         btn.closest('.essai-card').remove();
         updateRowIndices();
         calculateCompacite();
@@ -241,9 +241,9 @@ function duplicateEssai(btn, event) {
     calculateCompacite();
 }
 
-function deleteEssai(btn, event) {
+async function deleteEssai(btn, event) {
     if (event) event.stopPropagation();
-    if (confirm("Supprimer cette ligne d'essai ?")) {
+    if (await FormUI.confirm("Supprimer cette ligne d'essai ?", { danger: true, okLabel: 'Supprimer' })) {
         btn.closest('.essai-card').remove();
         updateRowIndices();
         calculateCompacite();
@@ -433,8 +433,8 @@ function clearForm() {
     calculateCompacite();
 }
 
-function newReportPrompt() {
-    if (confirm("Écran réinitialisé. Vous allez commencer un nouveau rapport de compactage. Continuer ?")) {
+async function newReportPrompt() {
+    if (await FormUI.confirm("Écran réinitialisé. Vous allez commencer un nouveau rapport de compactage. Continuer ?")) {
         currentActiveReportKey = null; 
         clearForm(); 
         document.getElementById('saved-reports-dropdown').value = ""; 
@@ -501,7 +501,7 @@ function loadReport() {
     showToast("Rapport chargé avec succès.", "success");
 }
 
-function saveReport(isDuplicate = false) {
+async function saveReport(isDuplicate = false) {
     let saveKey = currentActiveReportKey;
 
     // 1. On recalcule TOUJOURS le nom de base avec les champs actuels
@@ -515,7 +515,7 @@ function saveReport(isDuplicate = false) {
     // 2. Demande un nom SEULEMENT si c'est un nouveau rapport ou une copie
     if (!saveKey || isDuplicate) {
         const promptMsg = isDuplicate ? "Nom pour la COPIE du rapport :" : "Nom de sauvegarde du rapport :";
-        let userPromptName = prompt(promptMsg, baseName);
+        let userPromptName = await FormUI.prompt(promptMsg, baseName, 'Enregistrer');
         if (!userPromptName) return; 
         
         baseName = userPromptName.trim() || baseName;
@@ -564,12 +564,13 @@ function saveReport(isDuplicate = false) {
     showToast(isDuplicate ? "Copie sauvegardée avec succès." : "Rapport sauvegardé avec succès.", "success");
 }
 
-function deleteReport() {
+async function deleteReport() {
     const targetKey = currentActiveReportKey || document.getElementById('saved-reports-dropdown').value;
     if (!targetKey) return showToast("Sélectionnez un rapport.", "info");
 
-    if (confirm("Supprimer ce rapport définitivement ?")) {
+    if (await FormUI.confirm("Supprimer ce rapport définitivement ?", { danger: true, okLabel: 'Supprimer' })) {
         localStorage.removeItem(targetKey); 
+        if (window.InspectionPhotos) InspectionPhotos.remove(targetKey).catch(() => {});  // ses photos aussi (la suppression attend la confirmation)
         currentActiveReportKey = null; 
         clearForm(); 
         updateDropdown(); 
@@ -737,7 +738,7 @@ async function exportToPDF() {
 
             } catch (err) {
                 console.error(err);
-                alert("Erreur lors de l'enregistrement sur la tablette.");
+                showToast("Erreur lors de l'enregistrement sur la tablette.", "error");
             }
         } else {
             // COMPORTEMENT WEB ORIGINAL

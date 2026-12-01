@@ -224,7 +224,7 @@ function newReportPrompt() {
     showToast("Écran réinitialisé. Nouveau rapport prêt.", "success");
 }
 
-function saveReport(isDuplicate = false) {
+async function saveReport(isDuplicate = false) {
     let saveKey = currentActiveReportKey;
     const noProjet = document.getElementById('global-no-projet')?.value.trim() || 'SANS-NUMERO';
     const rawDate = document.getElementById('global-date')?.value || new Date().toISOString().split('T')[0];
@@ -236,7 +236,7 @@ function saveReport(isDuplicate = false) {
     if (!saveKey || isDuplicate) {
         if (isDuplicate) baseName += "_copie";
         const promptMsg = isDuplicate ? "Nom pour la COPIE :" : "Nom de sauvegarde du rapport :";
-        let userPromptName = prompt(promptMsg, baseName);
+        let userPromptName = await FormUI.prompt(promptMsg, baseName, 'Enregistrer');
         if (userPromptName === null) return; 
         baseName = userPromptName.trim() || baseName;
         if (!baseName.startsWith('englobe_')) baseName = `englobe_${baseName}`;

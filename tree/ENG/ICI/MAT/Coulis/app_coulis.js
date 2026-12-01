@@ -107,9 +107,9 @@ function addEssai(canDelete = true) {
     reindexCards();
 }
 
-function deleteEssai(btn, event) {
+async function deleteEssai(btn, event) {
     event.stopPropagation();
-    if(confirm("Voulez-vous vraiment supprimer cet essai ?")) {
+    if(await FormUI.confirm("Voulez-vous vraiment supprimer cet essai ?", { danger: true, okLabel: 'Supprimer' })) {
         const card = btn.closest('.sample-card');
         card.remove();
         reindexCards();
@@ -241,7 +241,7 @@ function localToday() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function saveReport(isDuplicate = false) {
+async function saveReport(isDuplicate = false) {
     let saveKey = currentActiveReportKey;
 
     const noProjet = document.getElementById('global-no-projet')?.value.trim() || 'SANS-NUMERO';
@@ -256,7 +256,7 @@ function saveReport(isDuplicate = false) {
     if (!saveKey || isDuplicate) {
         if (isDuplicate) baseName += "_copie";
         autoNameToSave = baseName;
-        let userPromptName = prompt(isDuplicate ? "Nom pour la COPIE :" : "Nom de sauvegarde du rapport :", baseName);
+        let userPromptName = await FormUI.prompt(isDuplicate ? "Nom pour la COPIE :" : "Nom de sauvegarde du rapport :", baseName, 'Enregistrer');
         if (userPromptName === null) return;
 
         baseName = userPromptName.trim() || baseName;
@@ -599,7 +599,7 @@ async function exportToPDF() {
                 });
             } catch (err) {
                 console.error("Erreur native :", err);
-                alert("ERREUR TECHNIQUE : " + (err.message || JSON.stringify(err)));
+                showToast("ERREUR TECHNIQUE : " + (err.message || JSON.stringify(err)), "error");
             }
         } else {
             const blob = new Blob([pdfBytes], { type: 'application/pdf' });

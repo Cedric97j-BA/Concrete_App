@@ -515,7 +515,7 @@ function scrollToSection(sectionId) {
     }
 }
 
-function saveReport(isDuplicate = false) {
+async function saveReport(isDuplicate = false) {
     let saveKey = currentActiveReportKey;
 
     // 1. On recalcule TOUJOURS le nom de base avec les champs actuels
@@ -530,7 +530,7 @@ function saveReport(isDuplicate = false) {
     // 2. Demande un nom SEULEMENT si c'est un nouveau rapport ou une copie
     if (!saveKey || isDuplicate) {
         const promptMsg = isDuplicate ? "Nom pour la COPIE du rapport :" : "Nom de sauvegarde du rapport (modifiable) :";
-        let userPromptName = prompt(promptMsg, baseName);
+        let userPromptName = await FormUI.prompt(promptMsg, baseName, 'Enregistrer');
         if (userPromptName === null) return; 
         
         baseName = userPromptName.trim() || baseName;
@@ -871,7 +871,7 @@ async function exportToPDF() {
                 });
             } catch (err) {
                 console.error(err);
-                alert("Erreur lors de l'enregistrement sur la tablette.");
+                showToast("Erreur lors de l'enregistrement sur la tablette.", "error");
             }
         } else {
             // COMPORTEMENT WEB ORIGINAL

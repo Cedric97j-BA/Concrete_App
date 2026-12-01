@@ -102,8 +102,151 @@ function clearForm() {
             el.value = '';
         }
     });
-    isClearingForm = false; 
+    renderEssaisAutres([]);  // plus aucune ligne « Autres » ; zone cachée
+    isClearingForm = false;
 }
+
+// ========================================== //
+// 1 bis. ESSAIS « AUTRES » (liste dynamique) //
+// ========================================== //
+// Case « Autres » cochée : une ou plusieurs lignes pleine largeur. Chaque ligne accepte du texte libre ou un
+// essai proposé (liste affichée en touchant la ligne). La liste est gardée dans le champ caché
+// #essais-autres-liste (JSON) : elle est donc sauvegardée, partagée et synchronisée comme les autres champs.
+// Au PDF, ces essais passent devant les remarques sur remarques-1 / remarques-2 (voir exportToPDF).
+const ESSAIS_PROPOSES = ['Los Angeles', 'Micro-Deval', 'Essai au bleu de méthylène', 'Matières organiques'];
+
+// Valeurs des lignes affichées, dans l'ordre (lignes vides comprises, pour garder l'écran tel quel).
+function essaisAutresValues() {
+    return Array.from(document.querySelectorAll('#essais-autres-rows .essai-row-input')).map(i => i.value);
+}
+
+// Texte des essais « Autres » qui ira au PDF ("" si la case n'est pas cochée).
+function essaisAutresText() {
+    const box = document.getElementById('essai-autre');
+    if (!box || !box.checked) return '';
+    return essaisAutresValues().map(v => v.trim()).filter(Boolean).join(', ');
+}
+
+// Copie les lignes dans le champ caché sauvegardé, puis met à jour le compteur des remarques.
+function syncEssaisAutres() {
+    const hidden = document.getElementById('essais-autres-liste');
+    if (hidden) hidden.value = JSON.stringify(essaisAutresValues());
+    if (window.FormUI) FormUI.refreshCounters();
+}
+
+// Vrai si essais + remarques entrent encore dans les 2 lignes du PDF.
+function essaisRemarquesFit() {
+    const rem = document.getElementById('remarques');
+    if (!window.FormUI || !rem) return true;
+    return FormUI.textFits(FormUI.fullText(rem), [110, 110]);
+}
+
+// Ajoute une ligne d'essai (valeur de départ facultative). focus = place le curseur dedans.
+function addEssaiRow(value = '', focus = false) {
+    const rows = document.getElementById('essais-autres-rows');
+    if (!rows) return;
+    if (focus && window.FormUI && FormUI.isReadOnly()) return;  // bouton « Ajouter » dans la visionneuse du Dashboard
+    const row = document.createElement('div');
+    row.className = 'essai-row';
+    const wrap = document.createElement('div');
+    wrap.className = 'essai-row-field';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'essai-row-input';
+    input.placeholder = 'Touchez pour choisir un essai ou écrivez-le';
+    input.autocomplete = 'off';
+    input.value = value;
+    input.dataset.last = value;
+    const menu = document.createElement('div');
+    menu.className = 'essai-menu';
+    menu.hidden = true;
+    ESSAIS_PROPOSES.forEach(label => {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        opt.className = 'essai-menu-item';
+        opt.textContent = label;
+        // mousedown (avant le blur du champ) : le choix est pris même si le clavier se ferme
+        opt.addEventListener('mousedown', e => { e.preventDefault(); setEssaiValue(input, label); menu.hidden = true; });
+        menu.appendChild(opt);
+    });
+    // Liste visible en touchant la ligne ; en tapant, seuls les essais qui contiennent le texte restent affichés.
+    const showMenu = () => {
+        const q = input.value.trim().toLowerCase();
+        let shown = 0;
+        menu.querySelectorAll('.essai-menu-item').forEach(opt => {
+            const match = !q || opt.textContent.toLowerCase().includes(q);
+            opt.hidden = !match || opt.textContent.toLowerCase() === q;
+            if (!opt.hidden) shown++;
+        });
+        menu.hidden = shown === 0;
+    };
+    input.addEventListener('focus', showMenu);
+    input.addEventListener('click', showMenu);
+    input.addEventListener('blur', () => setTimeout(() => { menu.hidden = true; }, 150));
+    input.addEventListener('input', () => { setEssaiValue(input, input.value); showMenu(); });
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'essai-remove-btn';
+    remove.title = 'Supprimer cet essai';
+    remove.setAttribute('aria-label', 'Supprimer cet essai');
+    remove.textContent = '−';
+    remove.addEventListener('click', () => {
+        if (window.FormUI && FormUI.isReadOnly()) return;  // visionneuse du Dashboard : rien ne change
+        row.remove();
+        syncEssaisAutres();
+    });
+    wrap.append(input, menu);
+    row.append(wrap, remove);
+    rows.appendChild(row);
+    syncEssaisAutres();
+    if (focus) input.focus();
+}
+
+// Change la valeur d'une ligne, sauf si essais + remarques dépassaient alors les 2 lignes du PDF.
+function setEssaiValue(input, value) {
+    const before = input.dataset.last || '';
+    if (window.FormUI && FormUI.isReadOnly()) { input.value = before; return; }  // visionneuse du Dashboard
+    input.value = value;
+    if (!essaisRemarquesFit()) {
+        input.value = before;
+        showToast("Limite atteinte : essais « Autres » + remarques = 2 lignes de 110 caractères dans le PDF. Raccourcissez les remarques.", "info");
+    }
+    input.dataset.last = input.value;
+    syncEssaisAutres();
+}
+
+// Redessine toutes les lignes à partir d'une liste (chargement d'un rapport, effacement).
+function renderEssaisAutres(values) {
+    const rows = document.getElementById('essais-autres-rows');
+    if (rows) rows.innerHTML = '';
+    (values || []).forEach(v => addEssaiRow(String(v ?? '')));
+    toggleEssaisAutres(false);
+    syncEssaisAutres();
+}
+
+// Case « Autres » : montre ou cache la zone. Cochée sans ligne = une ligne vide est ajoutée.
+function toggleEssaisAutres(addFirstRow = true) {
+    const box = document.getElementById('essai-autre');
+    const zone = document.getElementById('essais-autres-zone');
+    if (!box || !zone) return;
+    zone.style.display = box.checked ? 'block' : 'none';
+    if (box.checked && addFirstRow && !essaisAutresValues().length) addEssaiRow('', true);
+    if (box.checked && !essaisRemarquesFit()) {
+        showToast("Essais « Autres » + remarques dépassent les 2 lignes du PDF : raccourcissez le texte.", "error");
+    }
+    if (window.FormUI) FormUI.refreshCounters();
+}
+
+// Le compteur des remarques compte aussi les essais « Autres » placés devant.
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.FormUI) FormUI.setPrefix(document.getElementById('remarques'), essaisAutresText);
+});
+
+// Un toucher ailleurs que sur une ligne d'essai ferme les listes de choix restées ouvertes.
+document.addEventListener('pointerdown', e => {
+    if (e.target.closest && e.target.closest('.essai-row-field')) return;
+    document.querySelectorAll('.essai-menu').forEach(m => { m.hidden = true; });
+});
 
 let newArmed = false;
 let newTimeout = null;
@@ -141,7 +284,7 @@ function newReportPrompt() {
     showToast("Écran réinitialisé. Vous pouvez commencer un nouveau rapport.", "success");
 }
 
-function saveReport(isDuplicate = false) {
+async function saveReport(isDuplicate = false) {
     let saveKey = currentActiveReportKey;
 
     // 1. On recalcule TOUJOURS le nom de base avec les champs actuels
@@ -156,7 +299,7 @@ function saveReport(isDuplicate = false) {
     // 2. Demande un nom SEULEMENT si c'est un nouveau rapport ou une copie
     if (!saveKey || isDuplicate) {
         const promptMsg = isDuplicate ? "Nom pour la COPIE du rapport :" : "Nom de sauvegarde du rapport (modifiable) :";
-        let userPromptName = prompt(promptMsg, baseName);
+        let userPromptName = await FormUI.prompt(promptMsg, baseName, 'Enregistrer');
         if (userPromptName === null) return; 
         
         baseName = userPromptName.trim() || baseName;
@@ -227,9 +370,19 @@ function loadReport() {
                 }
             }
         }
+        // Anciens rapports : « Autre » du calibre était sauvegardé sous calib-autre-text (nom différent du PDF,
+        // d'où le texte qui ne s'imprimait pas) ; l'ancienne petite case « Autres : » devient une ligne d'essai.
+        const old = reportData.static;
+        const calibTxt = document.getElementById('calib-autre-txt');
+        if (calibTxt && !calibTxt.value && old['calib-autre-text']) calibTxt.value = old['calib-autre-text'];
+        let essais = [];
+        try { essais = JSON.parse(old['essais-autres-liste'] || '[]'); } catch (e) {}
+        if (!Array.isArray(essais)) essais = [];
+        if (!essais.length && old['essai-autre-text']) essais = [old['essai-autre-text']];
+        renderEssaisAutres(essais);
     }
 
-    currentActiveReportKey = selectedKey; 
+    currentActiveReportKey = selectedKey;
     dropdown.value = selectedKey;
     showToast("Rapport chargé avec succès.", "success");
 }
@@ -338,6 +491,14 @@ async function exportToPDF() {
             }
         });
 
+        // Essais « Autres » + remarques : coupés aux mots sur remarques-1 / remarques-2 (110 caractères par ligne).
+        // Un ancien modèle à champ unique « remarques » reçoit tout le texte (repli).
+        const remEl = document.getElementById('remarques');
+        const remText = FormUI.fullText(remEl).replace(/(\d)\.(\d)/g, '$1,$2');
+        if (!FormUI.fillPdfLines(form, 'remarques-#', remText, [110, 110])) {
+            try { form.getTextField('remarques').setText(remText); } catch (e) {}
+        }
+
         // Mise à jour de l'apparence des champs (Sans "Flatten" pour garder modifiable)
         try {
             const subFont = await subDoc.embedFont(fontBytes);
@@ -386,7 +547,7 @@ async function exportToPDF() {
 
             } catch (err) {
                 console.error(err);
-                alert("Erreur lors de l'enregistrement sur la tablette.");
+                showToast("Erreur lors de l'enregistrement sur la tablette.", "error");
             }
         } else {
             // COMPORTEMENT WEB ORIGINAL
@@ -489,6 +650,14 @@ async function exportToPDF() {
                 }
             }
         });
+
+        // Essais « Autres » + remarques : coupés aux mots sur remarques-1 / remarques-2 (110 caractères par ligne).
+        // Un ancien modèle à champ unique « remarques » reçoit tout le texte (repli).
+        const remEl = document.getElementById('remarques');
+        const remText = FormUI.fullText(remEl).replace(/(\d)\.(\d)/g, '$1,$2');
+        if (!FormUI.fillPdfLines(form, 'remarques-#', remText, [110, 110])) {
+            try { form.getTextField('remarques').setText(remText); } catch (e) {}
+        }
 
         // Mise à jour de l'apparence des champs (Sans "Flatten" pour garder modifiable)
         try {

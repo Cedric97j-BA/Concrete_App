@@ -273,7 +273,7 @@ function updateTruckColor(card) {
     }
 }
 
-function toggleSampleFields(checkbox) {
+async function toggleSampleFields(checkbox) {
     const card = checkbox.closest('.truck-card');
     const fields = card.querySelector('.truck-sample-fields');
     const truckLineNum = card.querySelector('.truck-number-display').textContent;
@@ -301,7 +301,7 @@ function toggleSampleFields(checkbox) {
         if (linkedCard) {
             if (isClearingForm) {
                 // If we are clearing form, don't confirm, just continue logic
-            } else if (confirm(`Voulez-vous supprimer la fiche d'échantillon associée à la Ligne #${truckLineNum} ?`)) {
+            } else if (await FormUI.confirm(`Voulez-vous supprimer la fiche d'échantillon associée à la Ligne #${truckLineNum} ?`, { danger: true, okLabel: 'Supprimer' })) {
                 linkedCard.remove();
             } else {
                 checkbox.checked = true; 
@@ -538,15 +538,50 @@ function updateRemarkLetterState() {
     currentRemarkCharCode = Math.min(maxCode + 1, 91);
 }
 
+// Lignes des modèles PDF (limites de caractères par ligne ; la capacité physique est un peu plus grande).
+const F1_S9_LIMITS = [120, 120, 120, 120, 120, 120, 120, 120, 120, 120];
+const F2_REMARQUES_LIMITS = [58, 70, 70];
+
+// Texte imprimé dans « Remarques » du F1 : texte du technicien, puis les remarques cochées des sections 1 à 8.
+function composeF1Remarks(userText) {
+    const compiled = [];
+    for (let i = 1; i <= 8; i++) {
+        const check = document.getElementById(`f1-s${i}-remarques-check`);
+        const text = document.getElementById(`f1-s${i}-remarques-text`);
+        if (check && check.checked && text && text.value.trim() !== "") compiled.push(`${i}. ${text.value.trim()}`);
+    }
+    if (!compiled.length) return userText;
+    return userText ? `${userText}\n\n${compiled.join('; ')}` : compiled.join('; ');
+}
+
+// Le compteur des remarques F1 compte aussi les remarques des sections 1 à 8 ; il se met à jour quand elles changent.
+document.addEventListener('DOMContentLoaded', () => {
+    if (!window.FormUI) return;
+    FormUI.setCompose(document.getElementById('f1-s9-remarques-compilation'), composeF1Remarks);
+    document.addEventListener('input', e => { if (/^f1-s\d-remarques-/.test(e.target.id || '')) FormUI.refreshCounters(); });
+    document.addEventListener('change', e => { if (/^f1-s\d-remarques-/.test(e.target.id || '')) FormUI.refreshCounters(); });
+});
+
+// Réécrit la zone des remarques à partir du dictionnaire des lettres. Le texte libre (sans lettre) tapé par le
+// technicien est gardé devant. Retourne false (sans rien changer) si le tout dépassait les 3 lignes du PDF F2.
 function rebuildGlobalRemarks(dict) {
-    let lines = [];
+    const el = document.getElementById('f2-remarques-globales');
+    const general = (el.value || '').split(';').map(p => p.trim()).filter(p => p && !/^[A-Z]\.\s/.test(p) && !/^[A-Z]\.$/.test(p));
+    let lines = [...general];
     Object.keys(dict).sort().forEach(k => {
         lines.push(`${k}. ${dict[k]}`); // Exactement un espace après le point
     });
-    const el = document.getElementById('f2-remarques-globales');
-    el.value = lines.join('; ') + (lines.length > 0 ? ';' : '');
+    const next = lines.join('; ') + (lines.length > 0 ? ';' : '');
+    const limits = (el.dataset.lineLimits || '').split(',').map(Number).filter(n => n > 0);
+    if (window.FormUI && limits.length && !FormUI.textFits(next, limits)) {
+        showToast(`Remarques trop longues pour les ${limits.length} lignes du PDF : raccourcissez une remarque existante.`, "error");
+        return false;
+    }
+    el.value = next;
     el.style.height = 'auto';
     el.style.height = (el.scrollHeight) + 'px';
+    if (window.FormUI) FormUI.refreshCounters();
+    return true;
 }
 
 function updateAllTruckPreviews() {
@@ -569,7 +604,7 @@ function updateAllTruckPreviews() {
     });
 }
 
-function createNewRemark(btn) {
+async function createNewRemark(btn) {
     const card = btn.closest('.truck-card');
     const input = card.querySelector('.truck-remarques-list');
     const isRefused = card.querySelector('.truck-refuse').checked;
@@ -595,7 +630,7 @@ function createNewRemark(btn) {
     }
     msg += `👉 Pour CRÉER : Tapez directement la nouvelle description :`;
 
-    const ans = prompt(msg);
+    const ans = await FormUI.prompt(msg);
     if (!ans || ans.trim() === "") return;
 
     let userInput = ans.trim();
@@ -617,9 +652,9 @@ function createNewRemark(btn) {
             return;
         }
         letterToAdd = String.fromCharCode(nextCharCode);
-        
+
         dict[letterToAdd] = userInput;
-        rebuildGlobalRemarks(dict);
+        if (!rebuildGlobalRemarks(dict)) return;  // ne rentrait plus dans le PDF : rien n'est ajouté
     }
     
     if (!currentList.includes(letterToAdd)) {
@@ -639,18 +674,17 @@ function clearTruckRemarks(btn) {
     updateAllTruckPreviews();
 }
 
-function editGlobalRemarkPrompt() {
-    let letter = prompt("Quelle lettre voulez-vous modifier ? (Ex: A)");
+async function editGlobalRemarkPrompt() {
+    let letter = await FormUI.prompt("Quelle lettre voulez-vous modifier ? (Ex: A)");
     if (!letter) return;
     letter = letter.trim().toUpperCase();
     
     let dict = getRemarksDict();
     if (dict[letter]) {
-        let newText = prompt(`Nouveau texte pour la remarque ${letter} :`, dict[letter]);
+        let newText = await FormUI.prompt(`Nouveau texte pour la remarque ${letter} :`, dict[letter]);
         if (newText !== null && newText.trim() !== "") {
             dict[letter] = newText.trim();
-            rebuildGlobalRemarks(dict);
-            updateAllTruckPreviews(); 
+            if (rebuildGlobalRemarks(dict)) updateAllTruckPreviews();
         }
     } else {
         showToast(`La remarque ${letter} n'existe pas.`, "info");
@@ -989,7 +1023,7 @@ function scrollToSection(sectionId) {
     }
 }
 
-function saveReport(isDuplicate = false) {
+async function saveReport(isDuplicate = false) {
     let saveKey = currentActiveReportKey;
 
     // 1. On calcule le nom de base par défaut
@@ -1008,7 +1042,7 @@ function saveReport(isDuplicate = false) {
         if (isDuplicate) baseName += "_copie"; // Ajoute le tag copie par défaut
         autoNameToSave = baseName;
         const promptMsg = isDuplicate ? "Nom pour la COPIE du rapport :" : "Nom de sauvegarde du rapport (modifiable) :";
-        let userPromptName = prompt(promptMsg, baseName);
+        let userPromptName = await FormUI.prompt(promptMsg, baseName, 'Enregistrer');
         if (userPromptName === null) return; 
         
         baseName = userPromptName.trim() || baseName;
@@ -1131,7 +1165,7 @@ function saveReport(isDuplicate = false) {
 }
 
 /*
-function saveReport(isDuplicate = false) {
+async function saveReport(isDuplicate = false) {
     let saveKey = currentActiveReportKey;
 
     // 1. On recalcule TOUJOURS le nom de base avec les champs actuels
@@ -1146,7 +1180,7 @@ function saveReport(isDuplicate = false) {
     // 2. Demande un nom SEULEMENT si c'est un nouveau rapport ou une copie
     if (!saveKey || isDuplicate) {
         const promptMsg = isDuplicate ? "Nom pour la COPIE du rapport :" : "Nom de sauvegarde du rapport (modifiable) :";
-        let userPromptName = prompt(promptMsg, baseName);
+        let userPromptName = await FormUI.prompt(promptMsg, baseName, 'Enregistrer');
         if (userPromptName === null) return; 
         
         baseName = userPromptName.trim() || baseName;
@@ -1222,9 +1256,9 @@ function saveReport(isDuplicate = false) {
 }
 
 */
-function deleteTruckCard(btn, event) {
+async function deleteTruckCard(btn, event) {
     event.stopPropagation(); // Empêche l'accordéon de s'ouvrir/fermer quand on clique sur le X
-    if (confirm("Voulez-vous vraiment supprimer ce camion ?")) {
+    if (await FormUI.confirm("Voulez-vous vraiment supprimer ce camion ?", { danger: true, okLabel: 'Supprimer' })) {
         const card = btn.closest('.truck-card');
         card.remove();
         renumberTrucks();
@@ -1330,20 +1364,8 @@ async function exportToPDF(target = 'eng') {
             return str.replace('.', ',');
         };
 
-        let compiledRemarks = [];
-        for (let i = 1; i <= 8; i++) {
-            const check = document.getElementById(`f1-s${i}-remarques-check`);
-            const text = document.getElementById(`f1-s${i}-remarques-text`);
-            if (check && check.checked && text && text.value.trim() !== "") {
-                compiledRemarks.push(`${i}. ${text.value.trim()}`);
-            }
-        }
-        
         let userS9Text = document.getElementById('f1-s9-remarques-compilation')?.value.trim() || "";
-        let finalS9Text = userS9Text;
-        if (compiledRemarks.length > 0) {
-            finalS9Text = userS9Text ? (userS9Text + "\n\n" + compiledRemarks.join('; ')) : compiledRemarks.join('; ');
-        }
+        let finalS9Text = composeF1Remarks(userS9Text);
 
         const mergedPdf = await PDFLib.PDFDocument.create();
         mergedPdf.registerFontkit(fontkit);
@@ -1380,6 +1402,11 @@ async function exportToPDF(target = 'eng') {
                 } catch (e) {}
             }
         });
+
+        // Remarques (section 9) : modèle F1 à 10 lignes de 120 caractères (f1-s9-remarques-compilation-1 à -10).
+        // Les remarques cochées des sections 1 à 8 suivent le texte du technicien. Ancien modèle à champ unique :
+        // déjà rempli dans la boucle ci-dessus. (Avant updateFieldAppearances, sinon le texte n'est pas dessiné.)
+        FormUI.fillPdfLines(formF1, 'f1-s9-remarques-compilation-#', finalS9Text, F1_S9_LIMITS);
 
         try {
             const subFont = await subDocF1.embedFont(fontBytes);
@@ -1517,7 +1544,13 @@ async function exportToPDF(target = 'eng') {
 
             const pageNotes = Array.from(pageRemarksSet).sort().map(L => remarksDict[L]).filter(x => x);
             const finalRemarksText = [...generalText, ...pageNotes].join('; ') + (pageNotes.length > 0 || generalText.length > 0 ? ';' : ''); 
-            try { formF2.getTextField('f2-remarques-globales').setText(finalRemarksText); } catch(e) {}
+            // Lignes du modèle F2 : remarques (58 / 70 / 70), partie bétonnée (44 / 60 / 60 / 60) et localisation
+            // (40 / 65 / 65 / 65). Ancien modèle à champ unique : repli sur le champ d'origine.
+            if (!FormUI.fillPdfLines(formF2, 'f2-remarques-globales-#', finalRemarksText, F2_REMARQUES_LIMITS)) {
+                try { formF2.getTextField('f2-remarques-globales').setText(finalRemarksText); } catch(e) {}
+            }
+            FormUI.fillPdfFromField(formF2, document.getElementById('f2-partie-betonnee'));
+            FormUI.fillPdfFromField(formF2, document.getElementById('f2-loc-prelevement'));
 
             try {
                 const subFont = await subDocF2.embedFont(fontBytes);
@@ -1723,7 +1756,7 @@ async function exportToPDF(target = 'eng') {
 
             } catch (err) {
                 console.error("Erreur de sauvegarde native:", err);
-                alert("Erreur lors de l'enregistrement sur la tablette.");
+                showToast("Erreur lors de l'enregistrement sur la tablette.", "error");
             }
         } else {
             // 2. COMPORTEMENT WEB ORIGINAL (GITHUB PAGES / PC)
@@ -1793,20 +1826,8 @@ async function exportToPDF() {
             return str.replace('.', ',');
         };
 
-        let compiledRemarks = [];
-        for (let i = 1; i <= 8; i++) {
-            const check = document.getElementById(`f1-s${i}-remarques-check`);
-            const text = document.getElementById(`f1-s${i}-remarques-text`);
-            if (check && check.checked && text && text.value.trim() !== "") {
-                compiledRemarks.push(`${i}. ${text.value.trim()}`);
-            }
-        }
-        
         let userS9Text = document.getElementById('f1-s9-remarques-compilation')?.value.trim() || "";
-        let finalS9Text = userS9Text;
-        if (compiledRemarks.length > 0) {
-            finalS9Text = userS9Text ? (userS9Text + "\n\n" + compiledRemarks.join('; ')) : compiledRemarks.join('; ');
-        }
+        let finalS9Text = composeF1Remarks(userS9Text);
 
         const mergedPdf = await PDFLib.PDFDocument.create();
         mergedPdf.registerFontkit(fontkit);
@@ -1843,6 +1864,11 @@ async function exportToPDF() {
                 } catch (e) {}
             }
         });
+
+        // Remarques (section 9) : modèle F1 à 10 lignes de 120 caractères (f1-s9-remarques-compilation-1 à -10).
+        // Les remarques cochées des sections 1 à 8 suivent le texte du technicien. Ancien modèle à champ unique :
+        // déjà rempli dans la boucle ci-dessus. (Avant updateFieldAppearances, sinon le texte n'est pas dessiné.)
+        FormUI.fillPdfLines(formF1, 'f1-s9-remarques-compilation-#', finalS9Text, F1_S9_LIMITS);
 
         try {
             const subFont = await subDocF1.embedFont(fontBytes);
@@ -1980,7 +2006,13 @@ async function exportToPDF() {
 
             const pageNotes = Array.from(pageRemarksSet).sort().map(L => remarksDict[L]).filter(x => x);
             const finalRemarksText = [...generalText, ...pageNotes].join('; ') + (pageNotes.length > 0 || generalText.length > 0 ? ';' : ''); 
-            try { formF2.getTextField('f2-remarques-globales').setText(finalRemarksText); } catch(e) {}
+            // Lignes du modèle F2 : remarques (58 / 70 / 70), partie bétonnée (44 / 60 / 60 / 60) et localisation
+            // (40 / 65 / 65 / 65). Ancien modèle à champ unique : repli sur le champ d'origine.
+            if (!FormUI.fillPdfLines(formF2, 'f2-remarques-globales-#', finalRemarksText, F2_REMARQUES_LIMITS)) {
+                try { formF2.getTextField('f2-remarques-globales').setText(finalRemarksText); } catch(e) {}
+            }
+            FormUI.fillPdfFromField(formF2, document.getElementById('f2-partie-betonnee'));
+            FormUI.fillPdfFromField(formF2, document.getElementById('f2-loc-prelevement'));
 
             try {
                 const subFont = await subDocF2.embedFont(fontBytes);

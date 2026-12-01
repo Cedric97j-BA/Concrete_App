@@ -246,7 +246,7 @@ function loadReport() {
     }
 }
 
-function saveReport(isDuplicate = false) {
+async function saveReport(isDuplicate = false) {
     let saveKey = currentActiveReportKey;
 
     const noProjet = document.getElementById('global-no-projet').value.trim() || 'SANS-NUMERO';
@@ -259,7 +259,7 @@ function saveReport(isDuplicate = false) {
     if (!saveKey || isDuplicate) {
         if (isDuplicate) baseName += "_copie";
         const promptMsg = isDuplicate ? "Nom pour la COPIE :" : "Nom de sauvegarde du rapport :";
-        let userPromptName = prompt(promptMsg, baseName);
+        let userPromptName = await FormUI.prompt(promptMsg, baseName, 'Enregistrer');
         if (userPromptName === null) return; 
         
         baseName = userPromptName.trim() || baseName;
@@ -547,7 +547,7 @@ async function exportToPDF() {
                 await Share.share({ title: fileName, url: resultat.uri });
             } catch (err) {
                 console.error(err);
-                alert("Erreur lors de l'enregistrement sur la tablette.");
+                showToast("Erreur lors de l'enregistrement sur la tablette.", "error");
             }
         } else {
             // COMPORTEMENT WEB ORIGINAL

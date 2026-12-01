@@ -1519,3 +1519,70 @@ body.dark-mode .pa-btn:not(.pa-btn-primary), body.dark-mode .pa-icon-btn { backg
 header .brand-logo { height: 75px; max-width: 45%; object-fit: contain; padding: 5px; border-radius: 4px; }
 @media (max-width: 600px) { header .brand-logo { height: 52px; } }
 /* FIN DU BLOC SFGEN : IMAGE DE MARQUE DE L'ORGANISATION */
+
+/* ===================================================================== */
+/* FORMULAIRES UI (shared/js/formulaires_ui.js) — bloc du Hub, pas de SFGEN */
+/* Fenêtres intégrées (remplacent prompt/confirm/alert), statut du        */
+/* rapport, compteurs des champs multi-lignes et règles anti-débordement. */
+/* ===================================================================== */
+/* Fenêtre intégrée : fond assombri + boîte centrée, lisible sur téléphone */
+.fui-backdrop { position: fixed; inset: 0; z-index: 100000; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.fui-dialog { width: 100%; max-width: 440px; background: #fff; color: #0f172a; border-radius: 12px; padding: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+.fui-message { margin: 0 0 12px; white-space: pre-line; line-height: 1.4; font-size: 1rem; overflow-wrap: anywhere; }
+.fui-input { width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #94a3b8; border-radius: 8px; margin-bottom: 14px; }
+.fui-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.fui-btn { min-height: 42px; padding: 8px 16px; border: none; border-radius: 8px; font-weight: bold; font-size: 0.95rem; cursor: pointer; }
+.fui-btn-cancel { background: #e2e8f0; color: #0f172a; }
+.fui-btn-ok { background: #10b981; color: #fff; }
+.fui-btn-danger { background: #ef4444; }
+body.dark-mode .fui-dialog { background: #1e293b; color: #f8fafc; }
+body.dark-mode .fui-input { background: #0f172a; color: #f8fafc; border-color: #475569; }
+body.dark-mode .fui-btn-cancel { background: #334155; color: #f8fafc; }
+
+/* Statut du rapport (barre des rapports) */
+.report-status-toggle { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; }
+.report-status-label { font-size: 0.85rem; color: #cbd5e1; margin-right: 2px; }
+.report-status-toggle button { min-height: 38px; padding: 6px 12px; border-radius: 999px; border: 2px solid #475569; background: transparent; color: #e2e8f0; font-weight: bold; font-size: 0.85rem; cursor: pointer; }
+.report-status-toggle button[data-report-status="en_cours"].active { background: #f59e0b; border-color: #f59e0b; color: #1e293b; }
+.report-status-toggle button[data-report-status="termine"].active { background: #10b981; border-color: #10b981; color: #fff; }
+
+/* Compteur sous un champ multi-ligne du PDF */
+.fui-counter { font-size: 0.8rem; color: #475569; margin-top: 4px; }
+.fui-counter-over { color: #b91c1c; font-weight: bold; }
+body.dark-mode .fui-counter { color: #cbd5e1; }
+body.dark-mode .fui-counter-over { color: #fca5a5; }
+
+/* Anti-débordement horizontal : aucun champ, case ou bouton ne sort de sa carte ou de l'écran */
+*, *::before, *::after { box-sizing: border-box; }
+input, select, textarea, button { max-width: 100%; }
+input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea { min-width: 0; }
+#app-container, section, .form-section, .tab-section, .input-group, .checkbox-group { min-width: 0; max-width: 100%; }
+label { overflow-wrap: anywhere; }
+img, canvas, svg { max-width: 100%; }
+
+/* Liste d'essais « Autres » (ech_sol_gran) : lignes pleine largeur + liste de choix sous la ligne touchée */
+.essais-autres-zone { margin-top: 10px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; }
+.essai-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+.essai-row-field { position: relative; flex: 1; min-width: 0; }
+.essai-row-input { width: 100%; padding: 10px; font-size: 1rem; }
+.essai-menu { position: absolute; left: 0; right: 0; top: 100%; z-index: 50; background: #fff; border: 1px solid #94a3b8; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); overflow: hidden; }
+.essai-menu-item { display: block; width: 100%; text-align: left; padding: 12px; border: none; border-bottom: 1px solid #e2e8f0; background: transparent; font-size: 0.95rem; cursor: pointer; color: #0f172a; }
+.essai-menu-item:hover, .essai-menu-item:focus { background: #e3efeb; }
+.essai-remove-btn { flex: none; width: 44px; height: 44px; border: none; border-radius: 8px; background: #ef4444; color: #fff; font-size: 1.4rem; font-weight: bold; cursor: pointer; }
+.essai-add-btn { min-height: 42px; padding: 8px 14px; border: none; border-radius: 8px; background: #0284c7; color: #fff; font-weight: bold; cursor: pointer; }
+body.dark-mode .essais-autres-zone { background: #1e293b; border-color: #475569; }
+body.dark-mode .essai-menu { background: #0f172a; border-color: #475569; }
+body.dark-mode .essai-menu-item { color: #f8fafc; border-bottom-color: #334155; }
+body.dark-mode .essai-menu-item:hover, body.dark-mode .essai-menu-item:focus { background: #334155; }
+/* Lignes de cartes (camions du Béton, lectures du Pavage) : sur téléphone elles ne passent pas à la ligne ;
+   les champs rétrécissent donc au lieu de sortir de la carte (ex. 5 lectures nucléodensimètre à 360 px). */
+@media (max-width: 820px) {
+    .truck-card input, .truck-card select { min-width: 0 !important; }
+}
+
+/* Rangée « Méthode d'échantillonnage » (ech_sol_gran) : passe à la ligne sur téléphone, sans débordement */
+.metho-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 15px; margin-bottom: 15px; }
+.metho-row .metho-lc { font-size: 1.1rem; }
+.metho-row .metho-autre { display: flex; align-items: center; gap: 6px; flex: 1 1 220px; min-width: 0; }
+.metho-row .metho-autre label { display: flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
+.metho-row .metho-autre input[type="text"] { flex: 1; min-width: 0; padding: 5px; }

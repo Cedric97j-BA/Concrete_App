@@ -475,7 +475,7 @@
             <p style="font-size: 0.85rem; color: #242930; font-style: italic; margin-bottom: 15px;">
                 (Les remarques ajoutées ci-dessus s'ajouteront automatiquement. Vous pouvez également saisir des commentaires supplémentaires.)
             </p>
-            <textarea id="f1-s9-remarques-compilation" rows="4" style="width: 100%;" maxlength="500"></textarea>
+            <textarea id="f1-s9-remarques-compilation" rows="4" style="width: 100%;" data-pdf-multiline="f1-s9-remarques-compilation-#" data-line-limits="120,120,120,120,120,120,120,120,120,120"></textarea>
         </div>
 
         <!-- SIGNATURE TECHNICIEN -->
@@ -554,8 +554,8 @@
         <!-- SECTION : Localisation de l'ouvrage -->
         <div class="form-section">
             <h3>Localisation</h3>
-            <div class="input-group"><label>Partie bétonnée</label><input type="text" id="f2-partie-betonnee" placeholder="Ex: Mur de fondation"></div>
-            <div class="input-group"><label>Localisation du prélèvement</label><input type="text" id="f2-loc-prelevement" placeholder="Ex : Entre axe A et B"></div>
+            <div class="input-group"><label>Partie bétonnée</label><textarea id="f2-partie-betonnee" rows="2" style="width: 100%;" data-pdf-multiline="f2-partie-betonnee-#" data-line-limits="44,60,60,60" placeholder="Ex: Mur de fondation"></textarea></div>
+            <div class="input-group"><label>Localisation du prélèvement</label><textarea id="f2-loc-prelevement" rows="2" style="width: 100%;" data-pdf-multiline="f2-loc-prelevement-#" data-line-limits="40,65,65,65" placeholder="Ex : Entre axe A et B"></textarea></div>
             <div class="input-group mtq-only-field"><label>Localisation du prélèvement (2e échantillon)</label><input type="text" id="mtq-loc-prelevement-2"></div>
         </div>
 
@@ -667,7 +667,7 @@
             <p style="font-size: 0.85rem; color: #242930; font-style: italic; margin-bottom: 15px;">
                 (Les remarques ajoutées ci-dessus s'ajouteront automatiquement. Vous pouvez également saisir des commentaires supplémentaires.)
             </p>
-            <textarea id="f2-remarques-globales" rows="3" style="width: 100%;" maxlength="200" placeholder="Notes additionnelles..."></textarea>
+            <textarea id="f2-remarques-globales" rows="3" style="width: 100%;" data-pdf-multiline="f2-remarques-globales-#" data-line-limits="58,70,70" placeholder="Notes additionnelles..."></textarea>
             <button type="button" onclick="editGlobalRemarkPrompt()" style="margin-top: 10px; background: #f59e0b; color: white; border: none; padding: 8px 12px; border-radius: 4px; font-weight: bold; cursor: pointer;">✏️ Modifier un commentaire existant</button>
         </div>
 
@@ -1533,6 +1533,7 @@
 <script src="app_beton.js"></script>
 <script>window.REPORT_CONFIG = { slug: 'beton', keyPrefix: 'ID_', namePrefix: 'englobe_', orgs: ['eng', 'mtq'], pdfReady: ['eng', 'mtq'], hybridActive: ['mtq'], croquis: true, photos: true };</script>
 <script src="../../../shared/js/gestion_rapports.js"></script>
+<script src="../../../shared/js/formulaires_ui.js"></script>
 <script src="../../../shared/js/photo_addon.js"></script>
 <script src="../../../shared/js/croquis_addon.js"></script>
 

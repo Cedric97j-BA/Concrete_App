@@ -261,7 +261,7 @@
                             
                             <label style="margin:0; grid-column: span 2;"><input type="checkbox" id="calib-classb"> Classe « B »</label>
                             
-                            <label style="margin:0;"><input type="checkbox" id="calib-autre"> Autre</label><input type="text" id="calib-autre-text" style="padding: 2px;">
+                            <label style="margin:0;"><input type="checkbox" id="calib-autre"> Autre</label><input type="text" id="calib-autre-txt" style="padding: 2px;">
                         </div>
                     </div>
                 </div>
@@ -349,32 +349,35 @@
 
         <!-- === ESSAIS, MÉTHODE ET SIGNATURES === -->
         <div class="form-section">
-            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #ccc;">
-                <strong style="width: 150px;">Essais et remarques</strong>
-                <div class="checkbox-group" style="display: flex; gap: 20px; flex-wrap: wrap; flex: 1;">
+            <!-- Essais : 3 cases. « Autres » ouvre une liste d'essais (texte libre ou choix proposé) ; ces essais et
+                 les remarques partagent les 2 lignes du PDF (remarques-1 / remarques-2, 110 caractères chacune). -->
+            <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #ccc;">
+                <strong style="display: block; margin-bottom: 8px;">Essais et remarques</strong>
+                <div class="checkbox-group" style="display: flex; gap: 10px 20px; flex-wrap: wrap;">
                     <label><input type="checkbox" id="essai-anal-gran"> Analyse granulométrique</label>
                     <label><input type="checkbox" id="essai-proc-mod"> Proctor modifié</label>
-                    <div style="display: flex; align-items: center; gap: 5px;">
-                        <label style="margin:0;"><input type="checkbox" id="essai-autre"> Autres :</label>
-                        <input type="text" id="essai-autre-text" style="flex: 1; padding: 5px;">
-                    </div>
+                    <label><input type="checkbox" id="essai-autre" onchange="toggleEssaisAutres()"> Autres</label>
+                </div>
+                <div id="essais-autres-zone" class="essais-autres-zone" style="display: none;">
+                    <div id="essais-autres-rows"></div>
+                    <button type="button" class="essai-add-btn" onclick="addEssaiRow('', true)">➕ Ajouter un essai</button>
+                    <input type="hidden" id="essais-autres-liste">
                 </div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
-                <strong style="width: 180px;">Méthode d'échantillonnage :</strong>
-                <div class="checkbox-group" style="display: flex; gap: 20px; align-items: center;">
-                    <strong style="font-size: 1.1rem;">LC 21-010</strong>
-                    <div style="display: flex; align-items: center; gap: 5px;">
-                        <label style="margin:0;"><input type="checkbox" id="metho-autre"> Autre :</label>
-                        <input type="text" id="metho-autre-text" style="width: 200px; padding: 5px;">
-                    </div>
+            <!-- Méthode : une rangée qui passe à la ligne sur téléphone ; le champ « Autre » prend la place qui reste. -->
+            <div class="metho-row">
+                <strong>Méthode d'échantillonnage :</strong>
+                <strong class="metho-lc">LC 21-010</strong>
+                <div class="metho-autre">
+                    <label><input type="checkbox" id="metho-autre"> Autre :</label>
+                    <input type="text" id="metho-autre-text">
                 </div>
             </div>
 
             <div style="margin-bottom: 15px;">
                 <strong style="display: block; margin-bottom: 5px;">Remarques :</strong>
-                <textarea id="remarques" rows="3" style="width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 5px;"></textarea>
+                <textarea id="remarques" rows="3" data-pdf-multiline="remarques-#" data-line-limits="110,110" style="width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 5px;"></textarea>
             </div>
 
             <div style="display: flex; justify-content: center; gap: 15px; border-top: 2px solid #ccc; padding-top: 15px;">
@@ -408,6 +411,7 @@
 <script src="app_echsolgra.js"></script>
 <script>window.REPORT_CONFIG = { slug: 'echsolgra', keyPrefix: 'echsolgra_ID_', namePrefix: 'echsolgra_', orgs: ['eng'], croquis: true, photos: true };</script>
 <script src="../../../../../shared/js/gestion_rapports.js"></script>
+<script src="../../../../../shared/js/formulaires_ui.js"></script>
 <script src="../../../../../shared/js/photo_addon.js"></script>
 <script src="../../../../../shared/js/croquis_addon.js"></script>
 

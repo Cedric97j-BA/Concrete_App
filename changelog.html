@@ -64,11 +64,24 @@
     <div class="cl-timeline">
 
         <section class="cl-version cl-latest">
-            <div class="cl-head"><span class="cl-num">v0.5.0.1a</span><h2 class="cl-title">Corrections du Rapport de coulis</h2><span class="cl-new-badge">Dernière version</span></div>
+            <div class="cl-head"><span class="cl-num">v0.5.0.1a</span><h2 class="cl-title">Corrections du Rapport de coulis</h2></div>
             <ul class="cl-list">
                 <li><span class="cl-tag tag-correction">Correction</span><span><strong>Coulis – PDF :</strong> des lettres ou symboles bizarres apparaissaient dans les champs du PDF exporté (ils disparaissaient seulement en retouchant le champ). La police est maintenant intégrée correctement dans chaque page.</span></li>
                 <li><span class="cl-tag tag-correction">Correction</span><span><strong>Coulis – Sauvegarde :</strong> le nom du rapport ne change plus à chaque sauvegarde ; un nom personnalisé est conservé.</span></li>
                 <li><span class="cl-tag tag-correction">Correction</span><span><strong>Coulis – Date :</strong> le nom du PDF prend la date locale (après 19 h, il prenait la date du lendemain).</span></li>
+            </ul>
+        </section>
+
+        <section class="cl-version">
+            <div class="cl-head"><span class="cl-num">v0.5.1.0</span><h2 class="cl-title">Nouveaux modèles PDF (Échantillonnage, Béton F1 et F2), statut du rapport et formulaires sans débordement</h2><span class="cl-new-badge">Dernière version</span></div>
+            <ul class="cl-list">
+                <li><span class="cl-tag tag-correction">Correction</span><span><strong>Échantillonnage – Calibre « Autre » :</strong> le texte écrit à côté de la case « Autre » s'imprime maintenant dans le PDF (seule la case cochée apparaissait). Les anciens rapports sont repris automatiquement.</span></li>
+                <li><span class="cl-tag tag-nouveau">Nouveau</span><span><strong>Échantillonnage – Essais « Autres » :</strong> en cochant « Autres », une liste d'essais pleine largeur s'ouvre : chaque ligne accepte un texte libre ou un choix proposé (Los Angeles, Micro-Deval, Essai au bleu de méthylène, Matières organiques), avec « Ajouter un essai » et « − » pour retirer une ligne.</span></li>
+                <li><span class="cl-tag tag-amelioration">Amélioration</span><span><strong>Échantillonnage – Remarques :</strong> les essais « Autres » et les remarques sont répartis sur les 2 lignes du nouveau modèle PDF (110 caractères par ligne), avec un compteur en direct qui empêche de dépasser.</span></li>
+                <li><span class="cl-tag tag-amelioration">Amélioration</span><span><strong>Béton – Modèles F1 et F2 :</strong> nouveaux modèles PDF. Remarques du F1 sur 10 lignes ; Partie bétonnée, Localisation du prélèvement et Remarques du F2 sur 4, 4 et 3 lignes, coupées aux mots, avec compteur de caractères sous chaque champ.</span></li>
+                <li><span class="cl-tag tag-nouveau">Nouveau</span><span><strong>Statut du rapport :</strong> boutons « En cours (Brouillon) » et « Terminé » dans la barre des rapports de chaque formulaire. Le statut est gardé avec le rapport (aussi quand il est partagé ou synchronisé) et n'empêche jamais l'export PDF.</span></li>
+                <li><span class="cl-tag tag-amelioration">Amélioration</span><span><strong>Fenêtres intégrées :</strong> le nom du rapport à la sauvegarde, les confirmations de suppression et les messages d'erreur s'affichent dans l'application : plus de fenêtre « La page http://… indique » sur Android, iOS ou ordinateur.</span></li>
+                <li><span class="cl-tag tag-correction">Correction</span><span><strong>Affichage sur téléphone et tablette :</strong> plus aucun champ, case ou bouton ne sort de sa carte ou de l'écran (vérifié sur tous les formulaires à 360, 390 et 768 px et sur ordinateur), par exemple « Autre : » de la méthode d'échantillonnage et les 5 lectures du Pavage.</span></li>
             </ul>
         </section>
 
